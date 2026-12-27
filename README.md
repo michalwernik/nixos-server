@@ -1,18 +1,9 @@
 # NixOS home server
 
-I use this flake to manage a home server running Syncthing and a modded Minecraft server. The `server` configuration also includes a Hermes Agent setup, currently paused.
+Minimal server base for Pi Lab. The lab itself is not deployed by this configuration.
 
-## How the modules fit together
+[flake.nix](flake.nix) loads [configuration.nix](configuration.nix) (hardware, boot, SSH, WireGuard, Tor and system maintenance) and [syncthing.nix](syncthing.nix) (file synchronization).
 
-Start with [flake.nix](flake.nix). Its module list shows which services are part of the build. For example, the active Minecraft configuration is [minecraft-cisco.nix](minecraft-cisco.nix), not `minecraft.nix`.
+Minecraft, Hermes and Jellyfin are not part of the build. Old modules remaining in the tree are inactive. Their data stays on disk; locked system identities reserve the existing file owners. Before restoring a service, reconcile its user and group definitions. The previous full configuration is in commit `381a25b`.
 
-| File | Role |
-| --- | --- |
-| [configuration.nix](configuration.nix) | Base system and imports for hardware, boot and networking |
-| [syncthing.nix](syncthing.nix) | File synchronization |
-| [minecraft-cisco.nix](minecraft-cisco.nix) | Modded server configuration using `nix-minecraft` |
-| [hermes/](hermes/) and [hermes-paused.nix](hermes-paused.nix) | Agent configuration and the override that keeps it paused |
-
-## Reusing a module
-
-This is a configuration for one machine, not a deployment template. Copy the module you need into your own flake and review its dependencies, paths, network settings and access rules before enabling it. The hardware and boot settings are specific to this host.
+This flake targets one machine. Review hardware, boot, account IDs, paths and network access before reuse.
